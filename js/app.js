@@ -660,7 +660,8 @@
   // =========================================================
   function resizeCanvases() {
     var rect = el.canvasFrame.getBoundingClientRect();
-    var size = Math.max(200, Math.floor(rect.width));
+    if (!rect.width && !rect.height) return;
+    var size = Math.max(160, Math.floor(Math.min(rect.width, rect.height || rect.width)));
     var dpr = Math.min(window.devicePixelRatio || 1, 3);
     var prevSize = state.canvasCssSize;
     state.canvasCssSize = size;
@@ -1134,52 +1135,87 @@
       if (item) speakJa(item.speech, 0);
     });
 
-    // [필수] Press & Hold '살짝 힌트' (토글 절대 금지!)
+    // [필수] 모바일 실기 완벽 대응 Press & Hold '살짝 힌트' (setPointerCapture + 중복 이벤트 가드)
+    var hintPointerId = null;
+
     function startHoldHint(e) {
       if (e && e.cancelable) e.preventDefault();
       if (state.isTracingMode || state.pendingOrderResult || state.isBusy) return;
+      if (e && e.pointerType === 'mouse' && e.button !== 0) return;
       if (state.isHintHolding) return;
+
+      if (el.guideCanvas.width === 0 || el.guideCanvas.height === 0) {
+        resizeCanvases();
+      }
+
       state.isHintHolding = true;
+      if (e && typeof e.pointerId === 'number') {
+        hintPointerId = e.pointerId;
+        if (el.btnHint.setPointerCapture) {
+          try { el.btnHint.setPointerCapture(e.pointerId); } catch (err) {}
+        }
+      }
       el.btnHint.classList.add('holding');
       guideRenderer.stop();
       refreshGuideLayer();
     }
 
-    function endHoldHint() {
+    function endHoldHint(e) {
       if (!state.isHintHolding) return;
+      if (e && typeof e.pointerId === 'number' && hintPointerId !== null && e.pointerId !== hintPointerId) {
+        return;
+      }
+      var releaseId = hintPointerId;
+      hintPointerId = null;
       state.isHintHolding = false;
+      if (releaseId !== null && el.btnHint.releasePointerCapture) {
+        try {
+          if (!el.btnHint.hasPointerCapture || el.btnHint.hasPointerCapture(releaseId)) {
+            el.btnHint.releasePointerCapture(releaseId);
+          }
+        } catch (err) {}
+      }
       el.btnHint.classList.remove('holding');
       refreshGuideLayer();
     }
 
-    el.btnHint.addEventListener('pointerdown', startHoldHint, { passive: false });
-    el.btnHint.addEventListener('touchstart', startHoldHint, { passive: false });
-    el.btnHint.addEventListener('mousedown', startHoldHint);
-
-    el.btnHint.addEventListener('pointerup', endHoldHint);
-    el.btnHint.addEventListener('pointercancel', endHoldHint);
-    el.btnHint.addEventListener('pointerleave', endHoldHint);
-    el.btnHint.addEventListener('touchend', endHoldHint);
-    el.btnHint.addEventListener('touchcancel', endHoldHint);
-    el.btnHint.addEventListener('mouseup', endHoldHint);
-    el.btnHint.addEventListener('mouseleave', endHoldHint);
+    if (window.PointerEvent) {
+      el.btnHint.addEventListener('pointerdown', startHoldHint, { passive: false });
+      el.btnHint.addEventListener('pointerup', endHoldHint);
+      el.btnHint.addEventListener('pointercancel', endHoldHint);
+      el.btnHint.addEventListener('lostpointercapture', endHoldHint);
+      window.addEventListener('pointerup', endHoldHint);
+      window.addEventListener('pointercancel', endHoldHint);
+    } else {
+      el.btnHint.addEventListener('touchstart', startHoldHint, { passive: false });
+      el.btnHint.addEventListener('touchend', endHoldHint);
+      el.btnHint.addEventListener('touchcancel', endHoldHint);
+      el.btnHint.addEventListener('mousedown', startHoldHint);
+      window.addEventListener('mouseup', endHoldHint);
+    }
 
     el.btnHint.addEventListener('contextmenu', function (e) { e.preventDefault(); });
     el.btnHint.addEventListener('selectstart', function (e) { e.preventDefault(); });
-    el.btnHint.addEventListener('click', function (e) { e.preventDefault(); endHoldHint(); });
+    el.btnHint.addEventListener('dragstart', function (e) { e.preventDefault(); });
+    el.btnHint.addEventListener('click', function (e) { e.preventDefault(); });
+    window.addEventListener('blur', function () { hintPointerId = null; endHoldHint(); });
+    document.addEventListener('visibilitychange', function () { hintPointerId = null; endHoldHint(); });
 
-    window.addEventListener('pointerup', endHoldHint);
-    window.addEventListener('pointercancel', endHoldHint);
-    window.addEventListener('mouseup', endHoldHint);
-    window.addEventListener('blur', endHoldHint);
-    document.addEventListener('visibilitychange', endHoldHint);
-
-    // 캔버스 포인터 & 모바일 스크롤 방지
+    // 캔버스 포인터 & 모바일 스크롤/롱프레스 메뉴 완전 방지
     el.drawCanvas.addEventListener('pointerdown', onPointerDown, { passive: false });
     el.drawCanvas.addEventListener('pointermove', onPointerMove, { passive: false });
     el.drawCanvas.addEventListener('pointerup', onPointerEnd, { passive: false });
     el.drawCanvas.addEventListener('pointercancel', onPointerEnd, { passive: false });
+    el.drawCanvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    el.canvasFrame.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    el.canvasFrame.addEventListener('selectstart', function (e) { e.preventDefault(); });
     el.canvasFrame.addEventListener('touchmove', function (e) { e.preventDefault(); }, { passive: false });
+
+    if (typeof ResizeObserver === 'function') {
+      new ResizeObserver(function () {
+        if (state.view === 'practice') resizeCanvases();
+      }).observe(el.canvasFrame);
+    }
 
     el.btnClear.addEventListener('click', function () {
       if (state.isBusy) return;

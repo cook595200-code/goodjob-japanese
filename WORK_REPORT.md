@@ -56,3 +56,23 @@
 
 ### 검증 중 발견 및 즉시 수정한 버그
 - **손글씨 변형(`variants`) 교차 오탐 버그 수정**: 최초 4,140쌍 교차 행렬 검증에서 `き`/`さ`/`そ`의 연결형 변형 분기가 동일 문자군 교차 검증(`isConfusedWithOtherChar`)을 건너뛰어 5건의 오탐이 발견됨 → 변형 분기에도 `overrideTargetStrokes` 기반 교차 검증을 적용해 **4,140쌍 오탐 0건** 및 **92/92 전수 통과** 달성.
+
+---
+
+## 3. 갤럭시 실기 회귀 조사 — 원인 분석 및 패치 내역 (2026-12-30)
+
+### 3-1. 수정 전 원인 분석 (3부작 공통 발견)
+1. **하단 액션 버튼 잘림 / 세로 스크롤 발생 원인**:
+   - `.canvas-frame`이 `width: 100%; aspect-ratio: 1 / 1; max-height: 390px`로 설정되어 있고 상단에 한글 발음 안내 행까지 포함되어 있어, 갤럭시 실기(`360~412px`)에서 하단 버튼 3개가 뷰포트 아래로 밀려남.
+2. **모바일 '살짝 힌트 꾹 누르기' 오작동 원인**:
+   - `pointerdown`·`touchstart`·`mousedown` 중복 등록으로 인한 안드로이드 이벤트 충돌 및 `setPointerCapture` 누락 + `pointerleave` 즉시 종료로 손가락 미세 이동 시 힌트가 꺼지는 문제 발견.
+   - 캔버스 측 `contextmenu` 및 `-webkit-touch-callout: none` 보강 필요.
+
+### 3-2. 적용된 패치 및 실기 규격 재검증 결과
+- `css/style.css`: `#view-practice` `100dvh` 한 화면 고정 + `.canvas-frame` `min(86vw, 100%, calc(100dvh - 350px), 420px)` 정사각형 축소 + `.btn-hint > * { pointer-events: none; }` + 힌트·캔버스 양쪽 `touch-action: none; user-select: none; -webkit-touch-callout: none;`
+- `js/app.js`: `PointerEvent` 전용 분기(`setPointerCapture` + `hintPointerId` 가드 플래그, 중복 이벤트 제거) + `ResizeObserver` DPR 동기화 + 캔버스 `contextmenu`/`selectstart` 차단
+- `sw.js`: 캐시 버전 `goodjob-japanese-v3` 갱신
+- **3개 모바일 뷰포트 실측 E2E 결과 (콘솔 에러 0건)**:
+  - `360×800`: 캔버스 `310×310`, 하단 버튼 바닥 `788 / 800px`, 힌트 `35,683px → 0px`, `あ(◎)` 통과
+  - `412×915`: 캔버스 `354×354`, 하단 버튼 바닥 `903 / 915px`, 힌트 `45,216px → 0px`, `あ(◎)` 통과
+  - `360×640`(주소창 포함): 캔버스 `290×290`, 하단 버튼 바닥 `628 / 640px`, 힌트 `32,104px → 0px`, `あ(◎)` 통과
