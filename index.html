@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#FDFBF7">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="참 잘했어요 일본어">
+  <meta name="description" content="히라가나부터 가타카나까지, 소리 듣고 손끝으로 깨치는 첫 일본어 공책">
+  <title>참 잘했어요 일본어 — 소리 듣고 손끝으로 깨치는 첫 일본어 공책</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=Nanum+Pen+Script&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ==================== 1단: 첫 관문 표지 (Cover / Splash) ==================== -->
+    <section id="view-cover" class="view view-active view-cover" aria-label="참 잘했어요 일본어 공책 표지">
+      <div class="cover-spine" aria-hidden="true"></div>
+      <div class="cover-paper">
+        <div class="cover-top-strip">
+          <span class="cover-edition">일본어 받아쓰기 공책 · 2편 일본어</span>
+          <span class="cover-grid-mark" aria-hidden="true">⊞ 원고지</span>
+        </div>
+
+        <div class="cover-hero-box">
+          <!-- 빨간 한국식 '참 잘했어요' 표지 도장 그래픽 -->
+          <div class="cover-stamp-svg-wrap" aria-hidden="true">
+            <svg viewBox="0 0 120 120" class="cover-stamp-svg">
+              <circle cx="60" cy="60" r="52" fill="none" stroke="#D94336" stroke-width="5"/>
+              <circle cx="60" cy="60" r="44" fill="none" stroke="#D94336" stroke-width="2" stroke-dasharray="4 3"/>
+              <text x="60" y="42" text-anchor="middle" fill="#D94336" font-size="16" font-weight="700">★</text>
+              <text x="60" y="66" text-anchor="middle" fill="#D94336" font-size="18" font-weight="700" font-family="Gowun Batang, serif">참 잘했어요</text>
+              <text x="60" y="86" text-anchor="middle" fill="#D94336" font-size="11" font-weight="700" font-family="Noto Sans KR, sans-serif">첫 일본어 공책</text>
+            </svg>
+          </div>
+
+          <h1 class="cover-main-title">참 잘했어요<br><span class="cover-title-accent">일본어</span></h1>
+          <p class="cover-sub-tagline">히라가나부터 가타카나까지,<br>소리 듣고 손끝으로 깨치는 첫 일본어 공책</p>
+          <p class="cover-mom-quote">“일본어도 한글 배울 때처럼,<br>소리 잘 듣고 한 자씩 천천히 써보자.”</p>
+
+          <!-- 원고지(あ·い·う) & 노란 연필 SVG 일러스트 -->
+          <div class="cover-illustration" aria-hidden="true">
+            <svg viewBox="0 0 260 112" class="pencil-svg">
+              <!-- 칸 1: あ -->
+              <rect x="20" y="18" width="66" height="66" rx="8" fill="#FFFDF8" stroke="#D4C2A6" stroke-width="2.2"/>
+              <line x1="53" y1="22" x2="53" y2="80" stroke="#E8DEC9" stroke-dasharray="4 4"/>
+              <line x1="24" y1="51" x2="82" y2="51" stroke="#E8DEC9" stroke-dasharray="4 4"/>
+              <text x="53" y="64" text-anchor="middle" fill="#1A1A1A" font-size="36" font-weight="700" font-family="Noto Sans JP, sans-serif">あ</text>
+
+              <!-- 칸 2: い -->
+              <rect x="96" y="18" width="66" height="66" rx="8" fill="#FFFDF8" stroke="#D4C2A6" stroke-width="2.2"/>
+              <line x1="129" y1="22" x2="129" y2="80" stroke="#E8DEC9" stroke-dasharray="4 4"/>
+              <line x1="100" y1="51" x2="158" y2="51" stroke="#E8DEC9" stroke-dasharray="4 4"/>
+              <text x="129" y="64" text-anchor="middle" fill="#1A1A1A" font-size="36" font-weight="700" font-family="Noto Sans JP, sans-serif">い</text>
+
+              <!-- 칸 3: う -->
+              <rect x="172" y="18" width="66" height="66" rx="8" fill="#FFFDF8" stroke="#D4C2A6" stroke-width="2.2"/>
+              <line x1="205" y1="22" x2="205" y2="80" stroke="#E8DEC9" stroke-dasharray="4 4"/>
+              <line x1="176" y1="51" x2="234" y2="51" stroke="#E8DEC9" stroke-dasharray="4 4"/>
+              <text x="205" y="64" text-anchor="middle" fill="#1A1A1A" font-size="36" font-weight="700" font-family="Noto Sans JP, sans-serif">う</text>
+
+              <!-- 따뜻한 노란 연필 -->
+              <g transform="translate(152, 76) rotate(-22)">
+                <rect x="0" y="0" width="76" height="16" rx="3" fill="#F2BE42" stroke="#A6741B" stroke-width="1.8"/>
+                <rect x="0" y="5" width="76" height="6" fill="#E3A728"/>
+                <rect x="74" y="0" width="12" height="16" rx="2" fill="#E88B84" stroke="#A6554E" stroke-width="1.6"/>
+                <rect x="69" y="0" width="7" height="16" fill="#D5D2CA" stroke="#8C8980" stroke-width="1.4"/>
+                <polygon points="0,0 -18,8 0,16" fill="#F3D6B3" stroke="#A6741B" stroke-width="1.6"/>
+                <polygon points="-11,5 -18,8 -11,11" fill="#1A1A1A"/>
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <div class="cover-nameplate">
+          <span>반 · 이름</span>
+          <strong id="cover-progress-note">우리 아가 첫 일본어 공책</strong>
+        </div>
+
+        <button type="button" id="btn-open-notebook" class="btn-open-notebook">
+          <span class="btn-shimmer" aria-hidden="true"></span>
+          <span>[ 공책 펼치기 (눌러서 시작) ]</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 2단: 공책 목차 로비 ==================== -->
+    <section id="view-lobby" class="view" aria-label="일본어 공책 목차 로비">
+      <div class="notebook-binding" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+
+      <header class="lobby-header">
+        <div class="lobby-top-row">
+          <button type="button" id="btn-back-cover" class="btn-mini-pill">← 표지 보기</button>
+          <span class="cover-stamp-mini" id="lobby-total-badge">0 / 92자 썼어요</span>
+        </div>
+        <h2 class="lobby-title">참 잘했어요 일본어</h2>
+        <p class="lobby-subtitle">오늘 어느 줄부터 소리 듣고 써볼까?</p>
+      </header>
+
+      <!-- 아까 쓰던 줄 이어쓰기 배너 -->
+      <div id="resume-banner" class="resume-banner hidden">
+        <div class="resume-info">
+          <span class="resume-tag">아까 쓰던 공책 이어서</span>
+          <strong id="resume-title">1부 히라가나 · 아행 (あ~お)</strong>
+        </div>
+        <button type="button" id="btn-resume" class="btn-resume-go">이어서 쓰기 →</button>
+      </div>
+
+      <!-- 한글 발음 안내 토글 설정 바 -->
+      <div class="setting-strip">
+        <div class="setting-copy">
+          <strong>한글 발음 안내 보여주기</strong>
+          <small>예: ‘아’ 소리가 나는 글자야 (글자 모양은 숨김)</small>
+        </div>
+        <label class="toggle-switch" aria-label="한글 발음 안내 보여주기">
+          <input type="checkbox" id="toggle-ko-hint-lobby" checked>
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+
+      <!-- 2부 코스 목차 카드 (히라가나 46자 + 가타카나 46자) -->
+      <main class="course-list" aria-label="일본어 받아쓰기 목차">
+        <!-- 1부: 히라가나 -->
+        <article class="course-card course-card-1">
+          <div class="course-card-head">
+            <span class="period-pill period-1">1부 · 히라가나</span>
+            <span class="course-score-badge" id="badge-hiragana">0 / 10줄 완주</span>
+          </div>
+          <h3 class="course-title">히라가나 청음 46자 (あ~ん)</h3>
+          <p class="course-desc">50음도 10줄 순서대로 · 한 줄 완주마다 100점 성적표</p>
+          <div class="course-preview-chars jp-font">あ い う え お · か き く け こ · さ し す せ そ</div>
+
+          <div class="row-picker-wrap">
+            <label for="hiragana-row-select" class="sr-only">히라가나 줄 고르기</label>
+            <select id="hiragana-row-select" class="row-select"></select>
+            <button type="button" class="btn-course-start btn-course-inline" data-start-row="hiragana">이 줄 써볼까?</button>
+          </div>
+
+          <button type="button" class="btn-exam-mode btn-exam-1" data-start-exam="hiragana">
+            📝 히라가나 10문제 묶음 종합 시험
+          </button>
+        </article>
+
+        <!-- 2부: 가타카나 -->
+        <article class="course-card course-card-2">
+          <div class="course-card-head">
+            <span class="period-pill period-2">2부 · 가타카나</span>
+            <span class="course-score-badge" id="badge-katakana">0 / 10줄 완주</span>
+          </div>
+          <h3 class="course-title">가타카나 청음 46자 (ア~ン)</h3>
+          <p class="course-desc">50음도 10줄 순서대로 · シ/ツ · ソ/ン 방향까지 꼼꼼하게!</p>
+          <div class="course-preview-chars jp-font">ア イ ウ エ オ · サ シ ス セ ソ · タ チ ツ テ ト</div>
+
+          <div class="row-picker-wrap">
+            <label for="katakana-row-select" class="sr-only">가타카나 줄 고르기</label>
+            <select id="katakana-row-select" class="row-select"></select>
+            <button type="button" class="btn-course-start btn-course-inline" data-start-row="katakana">이 줄 써볼까?</button>
+          </div>
+
+          <button type="button" class="btn-exam-mode btn-exam-2" data-start-exam="katakana">
+            📝 가타카나 10문제 묶음 종합 시험
+          </button>
+        </article>
+      </main>
+
+      <div class="lobby-bottom-actions">
+        <button type="button" id="btn-open-board" class="btn-board">
+          <span class="btn-board-icon" aria-hidden="true">📋</span>
+          <span>
+            <strong>나의 50음도 진도 벽보</strong>
+            <small>히라가나 46자 · 가타카나 46자 도장 모아보기</small>
+          </span>
+          <span class="btn-board-arrow" aria-hidden="true">›</span>
+        </button>
+
+        <div class="lobby-utility-row">
+          <button type="button" id="btn-voice-test" class="btn-text-util">🔊 소리 미리 듣기</button>
+          <a href="./privacy.html" class="btn-text-util btn-text-muted">개인정보처리방침</a>
+          <button type="button" id="btn-reset-progress" class="btn-text-util btn-text-muted">공책 비우기</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. 받아쓰기 공책 화면 ==================== -->
+    <section id="view-practice" class="view" aria-label="일본어 받아쓰기 화면">
+      <header class="practice-topbar">
+        <button type="button" id="btn-go-lobby" class="btn-top-nav" aria-label="목차로 돌아가기">← 목차로</button>
+        <div class="practice-meta">
+          <span id="practice-course-label" class="practice-course-label">1부 히라가나 · 아행</span>
+          <strong id="practice-progress-text" class="practice-progress-text">1 / 5</strong>
+        </div>
+        <button type="button" id="btn-speak" class="btn-speak" aria-label="일본어 발음 다시 듣기">
+          <span class="speak-icon" aria-hidden="true">🔊</span>
+          <span>다시 듣기</span>
+        </button>
+      </header>
+
+      <div class="progress-track" aria-hidden="true">
+        <div id="practice-progress-bar" class="progress-fill" style="width: 20%;"></div>
+      </div>
+
+      <!-- 다정한 엄마 말풍선 -->
+      <div id="feedback-banner" class="feedback-banner" role="status" aria-live="polite">
+        <span id="feedback-badge" class="feedback-badge hidden">◎</span>
+        <p id="feedback-text" class="feedback-text">소리 잘 듣고, 손끝으로 천천히 한 획씩 써봐.</p>
+      </div>
+
+      <!-- 한글 발음 안내 바 (설정 토글로 숨김/표시 가능, 정답 글자 모양은 절대 비노출) -->
+      <div class="pron-guide-row">
+        <span id="ko-pron-pill" class="ko-pron-pill">💬 '아' 소리가 나는 글자야</span>
+        <button type="button" id="btn-toggle-ko-hint-inline" class="btn-pron-toggle" aria-pressed="true">발음 안내 숨기기</button>
+      </div>
+
+      <!-- 중앙 원고지 정사각형 캔버스 -->
+      <div class="canvas-stage-wrap">
+        <div class="canvas-toolbar">
+          <span id="mode-chip" class="mode-chip">듣고 쓰기</span>
+          <button type="button" id="btn-hint" class="btn-hint" aria-label="누르고 있는 동안에만 살짝 힌트 보기">
+            <span aria-hidden="true">👀</span>
+            <span>살짝 힌트</span>
+            <small class="hint-hold-tag">꾹 누르기</small>
+          </button>
+        </div>
+
+        <div id="canvas-frame" class="canvas-frame">
+          <div class="grid-crosshair" aria-hidden="true"></div>
+          <canvas id="guide-canvas" class="canvas-layer guide-layer"></canvas>
+          <canvas id="draw-canvas" class="canvas-layer draw-layer"></canvas>
+          <div id="grade-overlay" class="grade-overlay hidden" aria-hidden="true">
+            <svg id="grade-svg" viewBox="0 0 200 200" class="grade-svg"></svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- 하단 버튼 (다정한 구어체) -->
+      <footer id="controls-writing" class="practice-controls">
+        <button type="button" id="btn-clear" class="btn-ctrl btn-secondary">다시 쓸래</button>
+        <button type="button" id="btn-undo" class="btn-ctrl btn-secondary">한 획 지우기</button>
+        <button type="button" id="btn-submit" class="btn-ctrl btn-primary">다 썼어요!</button>
+      </footer>
+
+      <!-- 세모(△) 필순 확인 바 -->
+      <footer id="controls-order-review" class="practice-controls hidden">
+        <button type="button" id="btn-replay-guide" class="btn-ctrl btn-secondary">다시 볼래</button>
+        <button type="button" id="btn-retry-order" class="btn-ctrl btn-outline">바르게 다시 쓰기</button>
+        <button type="button" id="btn-next-after-order" class="btn-ctrl btn-primary">다음 글자 →</button>
+      </footer>
+
+      <!-- 따라쓰기 2회 실패 시 보조 안전망 -->
+      <div id="trace-escape-row" class="trace-escape-row hidden">
+        <button type="button" id="btn-skip-trace" class="btn-text-util">괜찮아, 다음 글자부터 써볼까 →</button>
+      </div>
+    </section>
+
+    <!-- ==================== 4. 단원 성적표 & 빨간 한국식 '참 잘했어요' 도장 ==================== -->
+    <section id="view-result" class="view" aria-label="일본어 받아쓰기 성적표">
+      <header class="result-header">
+        <span id="result-course-name" class="result-course-name">1부 히라가나 · 아행 (あ~お)</span>
+        <div class="result-score-card">
+          <div class="score-left">
+            <span class="score-caption">오늘 받아쓰기 점수</span>
+            <div class="score-value-wrap">
+              <strong id="result-score-num" class="score-num">100</strong>
+              <span class="score-unit">점</span>
+            </div>
+            <p id="result-summary-text" class="score-summary">참 잘함 5 · 순서 아까움 0 · 따라쓰기 0</p>
+          </div>
+          <!-- 빨간 한국식 '참 잘했어요' 도장 -->
+          <div id="result-stamp" class="good-job-stamp" aria-label="참 잘했어요 도장">
+            <div class="stamp-inner">
+              <span class="stamp-star">★</span>
+              <span id="stamp-label" class="stamp-label">참 잘했어요</span>
+            </div>
+          </div>
+        </div>
+        <p id="result-mom-praise" class="result-mom-praise">“우와, 벌써 한 줄 다 썼네! 정말 기특하다. 다음 줄도 이어서 해볼까?”</p>
+      </header>
+
+      <section class="result-notebook-section">
+        <h2 class="section-mini-title">내가 직접 쓴 글씨 공책</h2>
+        <div id="result-grid" class="result-grid"></div>
+      </section>
+
+      <footer class="result-actions">
+        <button type="button" id="btn-next-course" class="btn-next-course">이어서 다음 줄 쓰기 →</button>
+        <div class="result-sub-actions">
+          <button type="button" id="btn-retry-course" class="btn-sub">한 번 더 쓰기</button>
+          <button type="button" id="btn-result-board" class="btn-sub">50음도 벽보</button>
+          <button type="button" id="btn-result-lobby" class="btn-sub">목차로</button>
+        </div>
+      </footer>
+    </section>
+
+    <!-- ==================== 5. 나의 50음도 진도 벽보 (히라가나 / 가타카나 탭) ==================== -->
+    <section id="view-board" class="view" aria-label="나의 50음도 진도 벽보">
+      <header class="board-topbar">
+        <button type="button" id="btn-board-lobby" class="btn-top-nav">← 목차로</button>
+        <h2 class="board-title">나의 50음도 진도 벽보</h2>
+        <span id="board-count-badge" class="cover-stamp-mini">0 / 92</span>
+      </header>
+
+      <!-- 히라가나 / 가타카나 탭 전환 -->
+      <div class="board-tabs" role="tablist" aria-label="문자 종류 선택">
+        <button type="button" id="tab-hiragana" class="board-tab active" role="tab" aria-selected="true" data-board-tab="hiragana">
+          히라가나 46자 <span id="tab-hira-count" class="tab-count">0/46</span>
+        </button>
+        <button type="button" id="tab-katakana" class="board-tab" role="tab" aria-selected="false" data-board-tab="katakana">
+          가타카나 46자 <span id="tab-kata-count" class="tab-count">0/46</span>
+        </button>
+      </div>
+
+      <div class="board-legend">
+        <span><i class="dot dot-perfect"></i>참 잘했어요 (◎)</span>
+        <span><i class="dot dot-order"></i>순서 아까움 (△)</span>
+        <span><i class="dot dot-traced"></i>따라 썼어요</span>
+        <span><i class="dot dot-none"></i>아직 안 씀</span>
+      </div>
+
+      <div class="board-scroll-area">
+        <div class="board-section">
+          <div class="board-section-head">
+            <h3 id="board-table-heading">히라가나 50음도 (10줄 · 46자)</h3>
+            <span class="board-tip">줄을 누르면 바로 써볼 수 있어!</span>
+          </div>
+          <div class="gojuon-col-header" aria-hidden="true">
+            <span></span>
+            <span>あ단</span>
+            <span>い단</span>
+            <span>う단</span>
+            <span>え단</span>
+            <span>お단</span>
+          </div>
+          <div id="board-gojuon-matrix" class="board-gojuon-matrix"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast hidden" role="alert" aria-live="assertive"></div>
+
+  <script src="./js/kanaData.js"></script>
+  <script src="./js/strokeEngine.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
