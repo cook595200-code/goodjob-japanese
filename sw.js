@@ -2,15 +2,17 @@
  * 참 잘했어요 일본어 — 오프라인 지원 PWA Service Worker
  * 상대 경로(./) 기반 캐싱으로 GitHub Pages 서브패스 및 앱스토어 웹뷰 완벽 호환
  */
-const CACHE_NAME = 'goodjob-japanese-v4';
+const CACHE_NAME = 'goodjob-japanese-v6';
 const CORE_ASSETS = [
   './',
   './index.html',
   './privacy.html',
   './manifest.json',
+  './voice-lines.json',
   './css/style.css',
   './js/kanaData.js',
   './js/strokeEngine.js',
+  './js/analyticsStore.js',
   './js/app.js',
   './icons/icon.svg',
   './icons/icon-192.png',

@@ -1,0 +1,50 @@
+{
+  "appId": "goodjob-japanese",
+  "appTitle": "참 잘했어요 일본어",
+  "version": "voice-v2.0-short",
+  "breathPauseMs": 240,
+  "firstQuestionPauseMs": 350,
+  "tts": {
+    "guideLang": "ko-KR",
+    "guideRate": 0.88,
+    "guidePitch": 1.05,
+    "charLang": "ja-JP",
+    "charRate": 0.85,
+    "charPitch": 1.0
+  },
+  "lines": {
+    "start": [
+      { "id": "start_1", "text": "자, 천천히 써볼까?", "audioFile": "" },
+      { "id": "start_2", "text": "연필 잡고, 시작해보자~", "audioFile": "" }
+    ],
+    "firstQuestionIntro": { "id": "first_intro", "text": "첫 글자야.", "audioFile": "" },
+    "writingReady": [
+      { "id": "ready_1", "text": "소리 듣고, 천천히 써봐.", "audioFile": "" },
+      { "id": "ready_2", "text": "칸 안에, 큼직하게 써볼까?", "audioFile": "" }
+    ],
+    "perfect": [
+      { "id": "ok_1", "text": "옳지, 참 잘 썼네!", "audioFile": "" },
+      { "id": "ok_2", "text": "어이구, 글씨 예쁘다!", "audioFile": "" },
+      { "id": "ok_3", "text": "맞았어, 아주 반듯해!", "audioFile": "" }
+    ],
+    "order": [
+      { "id": "ord_1", "text": "맞았는데, 순서만 다시 봐봐~", "audioFile": "" },
+      { "id": "ord_2", "text": "아깝다! 화살표대로 그어볼까?", "audioFile": "" }
+    ],
+    "wrong": [
+      { "id": "err_1", "text": "괜찮아, 선 따라 다시 써보자.", "audioFile": "" },
+      { "id": "err_2", "text": "헷갈렸지? 소리 다시 들어봐~", "audioFile": "" }
+    ],
+    "traceSuccess": [
+      { "id": "tr_ok_1", "text": "옳지, 잘 따라 썼네!", "audioFile": "" },
+      { "id": "tr_ok_2", "text": "잘했어, 다음 글자 써보자!", "audioFile": "" }
+    ],
+    "traceRetry": [
+      { "id": "tr_re_1", "text": "괜찮아, 선 따라 천천히~", "audioFile": "" }
+    ],
+    "finishUnit": [
+      { "id": "fin_1", "text": "우와, 다 썼네! 참 잘했어요!", "audioFile": "" },
+      { "id": "fin_2", "text": "벌써 한 줄 끝! 정말 기특하다.", "audioFile": "" }
+    ]
+  }
+}

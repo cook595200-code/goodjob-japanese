@@ -12,6 +12,12 @@
   var STORAGE_KEY = 'goodjob_japanese_v1';
   var DATA = window.KanaData;
   var ENGINE = window.StrokeEngine;
+  var analytics = window.GoodJobAnalytics.createAnalyticsStore({
+    appId: 'goodjob-japanese',
+    appTitle: '참 잘했어요 일본어',
+    scoringRulesVersion: 'japanese-rules-v1.0',
+    scoringRubric: { perfect: 10, order: 7, traced: 5, wrong: 0 }
+  });
 
   // =========================================================
   // 1. 상태 & localStorage 관리
@@ -82,6 +88,8 @@
     toastTimer: null,
     canvasCssSize: 320,
     praiseIndex: 0,
+    currentHintCount: 0,
+    currentWrongReasons: [],
     speakLog: []
   };
 
@@ -96,7 +104,8 @@
       lobby: document.getElementById('view-lobby'),
       practice: document.getElementById('view-practice'),
       result: document.getElementById('view-result'),
-      board: document.getElementById('view-board')
+      board: document.getElementById('view-board'),
+      dashboard: document.getElementById('view-dashboard')
     },
     coverProgressNote: document.getElementById('cover-progress-note'),
     btnOpenNotebook: document.getElementById('btn-open-notebook'),
@@ -112,6 +121,7 @@
     hiraganaRowSelect: document.getElementById('hiragana-row-select'),
     katakanaRowSelect: document.getElementById('katakana-row-select'),
     btnOpenBoard: document.getElementById('btn-open-board'),
+    btnOpenDashboard: document.getElementById('btn-open-dashboard'),
     btnVoiceTest: document.getElementById('btn-voice-test'),
     btnResetProgress: document.getElementById('btn-reset-progress'),
 
@@ -153,6 +163,7 @@
     btnNextCourse: document.getElementById('btn-next-course'),
     btnRetryCourse: document.getElementById('btn-retry-course'),
     btnResultBoard: document.getElementById('btn-result-board'),
+    btnResultDashboard: document.getElementById('btn-result-dashboard'),
     btnResultLobby: document.getElementById('btn-result-lobby'),
 
     btnBoardLobby: document.getElementById('btn-board-lobby'),
@@ -163,6 +174,23 @@
     tabKataCount: document.getElementById('tab-kata-count'),
     boardTableHeading: document.getElementById('board-table-heading'),
     boardGojuonMatrix: document.getElementById('board-gojuon-matrix'),
+
+    btnDashLobby: document.getElementById('btn-dash-lobby'),
+    dashRulesBadge: document.getElementById('dash-rules-badge'),
+    dashKpiSessions: document.getElementById('dash-kpi-sessions'),
+    dashKpiAvg: document.getElementById('dash-kpi-avg'),
+    dashKpiHints: document.getElementById('dash-kpi-hints'),
+    dashKpiWeak: document.getElementById('dash-kpi-weak'),
+    dashTopWrong: document.getElementById('dash-top-wrong'),
+    dashReasons: document.getElementById('dash-reasons'),
+    dashTrend: document.getElementById('dash-trend'),
+    dashShareText: document.getElementById('dash-share-text'),
+    btnCopySummary: document.getElementById('btn-copy-summary'),
+    btnPrintReport: document.getElementById('btn-print-report'),
+    btnExportJson: document.getElementById('btn-export-json'),
+    btnExportCsv: document.getElementById('btn-export-csv'),
+    btnImportJson: document.getElementById('btn-import-json'),
+    inputImportJson: document.getElementById('input-import-json'),
 
     toast: document.getElementById('toast')
   };
@@ -331,8 +359,25 @@
     }
   }
 
+  function splitBreathChunks(text) {
+    var raw = String(text || '').trim();
+    if (!raw) return [];
+    return raw
+      .replace(/,\s*/g, '\n')
+      .replace(/([!?])\s+/g, '$1\n')
+      .split('\n')
+      .map(function (s) { return s.trim(); })
+      .filter(function (s) { return s.length > 0; });
+  }
+
   function speakKo(text, delayMs, onDone) {
-    speakSequence([{ lang: 'ko-KR', text: text, pitch: 1.05, rate: 0.88 }], delayMs || 0, onDone);
+    var chunks = splitBreathChunks(text);
+    var steps = [];
+    for (var i = 0; i < chunks.length; i++) {
+      if (i > 0) steps.push({ pauseMs: 240 });
+      steps.push({ lang: 'ko-KR', text: chunks[i], pitch: 1.05, rate: 0.88 });
+    }
+    speakSequence(steps, delayMs || 0, onDone);
   }
 
   function speakKoThenProceed(text, minHoldMs, afterPauseMs, nextFn) {
@@ -354,14 +399,14 @@
 
   function speakQuestionPrompt(item, questionIndex) {
     if (questionIndex === 0) {
-      // 단원 첫 문제: ko-KR "첫 번째 글자야, 들어봐." → 400ms 쉼 → ja-JP 발음
+      // 단원 첫 문제만: ko-KR "첫 글자야." → 350ms 쉼 → ja-JP 발음
       speakSequence([
-        { lang: 'ko-KR', text: DATA.MOM_VOICES.firstQuestionIntro, pitch: 1.05, rate: 0.88 },
-        { pauseMs: 400 },
+        { lang: 'ko-KR', text: DATA.MOM_VOICES.firstQuestionIntro || '첫 글자야.', pitch: 1.05, rate: 0.88 },
+        { pauseMs: 350 },
         { lang: 'ja-JP', text: item.speech, pitch: 1.0, rate: 0.85 }
       ], 350);
     } else {
-      // 이후 문제들은 일본어 원어민 발음으로 또렷하게 호명
+      // 이후 문제들은 일본어 원어민 발음만 또렷하게 호명
       speakJa(item.speech, 420);
     }
   }
@@ -426,6 +471,8 @@
       renderLobby();
     } else if (viewName === 'board') {
       renderBoard();
+    } else if (viewName === 'dashboard') {
+      renderDashboard();
     } else if (viewName === 'practice') {
       requestAnimationFrame(resizeCanvases);
     }
@@ -582,6 +629,58 @@
     });
   }
 
+  function renderDashboard() {
+    var sum = analytics.getSummary();
+    el.dashRulesBadge.textContent = sum.scoringRulesVersion;
+    el.dashKpiSessions.textContent = sum.totalSessions + '회';
+    el.dashKpiAvg.textContent = sum.avgScore + '점';
+    el.dashKpiHints.textContent = sum.totalHints + '회';
+    el.dashKpiWeak.textContent = sum.weakCharCount + '자';
+
+    el.dashTopWrong.innerHTML = '';
+    if (sum.topWrongChars.length === 0) {
+      el.dashTopWrong.innerHTML = '<p class="dash-empty">아직 틀린 글자 기록이 없어! 한 줄 쓰고 오면 여기에 차곡차곡 쌓여.</p>';
+    } else {
+      sum.topWrongChars.forEach(function (c, idx) {
+        var row = document.createElement('div');
+        row.className = 'dash-top-row';
+        row.innerHTML =
+          '<span class="dash-rank">' + (idx + 1) + '</span>' +
+          '<span class="dash-top-char">' + c.char + '</span>' +
+          '<div class="dash-top-meta">아쉬움·오답 <strong>' + c.wrongCount + '회</strong> · 힌트 ' + c.hintUses + '회</div>' +
+          '<span class="dash-reason-tag">' + c.topReasonLabel + '</span>';
+        el.dashTopWrong.appendChild(row);
+      });
+    }
+
+    el.dashReasons.innerHTML = '';
+    sum.reasonBreakdown.forEach(function (r) {
+      var row = document.createElement('div');
+      row.className = 'dash-bar-row';
+      row.innerHTML =
+        '<div class="dash-bar-head"><span>' + r.label + '</span><strong>' + r.count + '회 (' + r.pct + '%)</strong></div>' +
+        '<div class="dash-bar-track"><div class="dash-bar-fill reason-' + r.key + '" style="width:' + r.pct + '%;"></div></div>';
+      el.dashReasons.appendChild(row);
+    });
+
+    el.dashTrend.innerHTML = '';
+    if (sum.recentTrend.length === 0) {
+      el.dashTrend.innerHTML = '<p class="dash-empty">아직 끝낸 줄이 없네! 오늘 첫 줄부터 써볼까?</p>';
+    } else {
+      sum.recentTrend.forEach(function (t) {
+        var row = document.createElement('div');
+        row.className = 'dash-trend-row';
+        row.innerHTML =
+          '<div class="dash-trend-top"><span class="dash-trend-title">' + t.courseTitle + '</span><span class="dash-trend-score">' + t.score100 + '점</span></div>' +
+          '<div class="dash-bar-track"><div class="dash-bar-fill" style="width:' + Math.max(4, t.score100) + '%;"></div></div>' +
+          '<span class="dash-trend-sub">' + t.dateLabel + ' · 힌트 ' + t.hintUses + '회 · 아쉬움·오답 ' + t.wrongTotal + '자</span>';
+        el.dashTrend.appendChild(row);
+      });
+    }
+
+    el.dashShareText.value = analytics.buildShareSummaryText();
+  }
+
   // =========================================================
   // 6. 코스 시작 & 문제 출제
   // =========================================================
@@ -655,6 +754,8 @@
     state.isTracingMode = false;
     state.traceFailCount = 0;
     state.pendingOrderResult = null;
+    state.currentHintCount = 0;
+    state.currentWrongReasons = [];
     state.strokes = [];
     state.currentStroke = null;
     guideRenderer.stop();
@@ -887,6 +988,8 @@
       status: gradeStatus,
       symbol: symbol,
       score: score,
+      hintUses: state.currentHintCount,
+      wrongReasons: state.currentWrongReasons.slice(),
       thumbnail: thumbnail
     });
     if (gradeStatus !== 'wrong') recordCharProgress(item.char, gradeStatus, score);
@@ -916,6 +1019,7 @@
         state.isBusy = true;
         updateActionButtons();
         var traceMsg = DATA.pickRandom(DATA.MOM_VOICES.traceSuccess);
+        if (state.currentWrongReasons.indexOf('retry') === -1) state.currentWrongReasons.push('retry');
         showGradeOverlay('◎');
         setFeedback('perfect', '◎', traceMsg + ' (5점)');
         speakKoThenProceed(traceMsg, 1100, 420, function () {
@@ -957,10 +1061,12 @@
     } else if (evalRes.grade === 'order') {
       state.isBusy = true;
       updateActionButtons();
-      state.pendingOrderResult = { item: item, score: 7, thumbnail: thumb, reason: evalRes.reason };
+      state.currentWrongReasons.push(analytics.classifyReason('order', evalRes.reason, false));
+      var shortOrderMsg = DATA.pickRandom(DATA.MOM_VOICES.order);
+      state.pendingOrderResult = { item: item, score: 7, thumbnail: thumb, reason: shortOrderMsg };
       showGradeOverlay('△');
-      setFeedback('order', '△', evalRes.reason);
-      speakKo(evalRes.reason, 0);
+      setFeedback('order', '△', shortOrderMsg);
+      speakKo(shortOrderMsg, 0);
 
       setTimeout(function () {
         hideGradeOverlay();
@@ -974,13 +1080,19 @@
     } else {
       state.isBusy = true;
       updateActionButtons();
+      state.currentWrongReasons.push(analytics.classifyReason('wrong', evalRes.reason, false));
+      var shortWrongMsg = DATA.pickRandom(DATA.MOM_VOICES.wrong);
       showGradeOverlay('/');
-      setFeedback('wrong', '/', evalRes.reason);
-      speakSequence([
-        { lang: 'ko-KR', text: evalRes.reason, pitch: 1.05, rate: 0.88 },
-        { pauseMs: 320 },
-        { lang: 'ja-JP', text: item.speech, pitch: 1.0, rate: 0.85 }
-      ], 0);
+      setFeedback('wrong', '/', shortWrongMsg);
+      var wrongChunks = splitBreathChunks(shortWrongMsg);
+      var wrongSteps = [];
+      for (var wi = 0; wi < wrongChunks.length; wi++) {
+        if (wi > 0) wrongSteps.push({ pauseMs: 240 });
+        wrongSteps.push({ lang: 'ko-KR', text: wrongChunks[wi], pitch: 1.05, rate: 0.88 });
+      }
+      wrongSteps.push({ pauseMs: 320 });
+      wrongSteps.push({ lang: 'ja-JP', text: item.speech, pitch: 1.0, rate: 0.85 });
+      speakSequence(wrongSteps, 0);
 
       setTimeout(function () {
         hideGradeOverlay();
@@ -988,10 +1100,10 @@
         state.isTracingMode = true;
         state.strokes = [];
         clearDrawCanvas();
-        el.modeChip.textContent = '천천히 따라 쓰기 (+5점)';
+        el.modeChip.textContent = '선 따라 쓰기 (+5점)';
         el.modeChip.classList.add('trace-mode');
         el.btnHint.classList.add('hidden');
-        setFeedback('wrong', '✎', '연하게 선 그어줄게, ‘' + item.char + '’ 밑그림 따라서 천천히 한번 써보자!');
+        setFeedback('wrong', '✎', '선 따라, 천천히 써보자.');
         updateActionButtons();
         playAnimatedGuide(item);
       }, 1050);
@@ -1033,6 +1145,13 @@
       }
     }
     saveProgress();
+
+    analytics.recordSession({
+      courseId: s.script + '_' + (s.mode === 'exam' ? 'exam' : 'row_' + s.rowIndex),
+      courseTitle: s.title,
+      score100: score100,
+      items: s.results
+    });
 
     el.resultCourseName.textContent = s.title;
     el.resultScoreNum.textContent = String(score100);
@@ -1137,6 +1256,76 @@
     });
 
     el.btnOpenBoard.addEventListener('click', function () { showView('board'); });
+    el.btnOpenDashboard.addEventListener('click', function () { showView('dashboard'); });
+    el.btnDashLobby.addEventListener('click', function () { showView('lobby'); });
+
+    el.btnCopySummary.addEventListener('click', function () {
+      var txt = el.dashShareText.value;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(function () {
+          showToast('요약 보고서를 복사했어!');
+        }).catch(function () {
+          el.dashShareText.select();
+          document.execCommand('copy');
+          showToast('요약 보고서를 복사했어!');
+        });
+      } else {
+        el.dashShareText.select();
+        document.execCommand('copy');
+        showToast('요약 보고서를 복사했어!');
+      }
+    });
+
+    el.btnPrintReport.addEventListener('click', function () {
+      if (typeof window.print === 'function') window.print();
+    });
+
+    el.btnExportJson.addEventListener('click', function () {
+      var stamp = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+      analytics.triggerDownload(
+        'goodjob-japanese-backup-' + stamp + '.json',
+        analytics.buildExportJson(state.progress),
+        'application/json;charset=utf-8'
+      );
+      showToast('JSON 백업 파일을 저장했어!');
+    });
+
+    el.btnExportCsv.addEventListener('click', function () {
+      var stamp = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+      analytics.triggerDownload(
+        'goodjob-japanese-report-' + stamp + '.csv',
+        analytics.buildExportCsv(),
+        'text/csv;charset=utf-8'
+      );
+      showToast('CSV 표 파일을 저장했어!');
+    });
+
+    el.btnImportJson.addEventListener('click', function () {
+      el.inputImportJson.value = '';
+      el.inputImportJson.click();
+    });
+
+    el.inputImportJson.addEventListener('change', function (e) {
+      var file = e.target.files && e.target.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        var res = analytics.importJson(String(reader.result || ''));
+        if (!res.ok) {
+          showToast(res.error);
+          return;
+        }
+        if (res.progress) {
+          try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(res.progress)); } catch (err) {}
+          state.progress = loadProgress();
+          saveProgress();
+        }
+        renderDashboard();
+        renderLobby();
+        showToast('기록을 모두 복원했어! (회차 ' + res.restoredSessions + '건)');
+      };
+      reader.readAsText(file, 'utf-8');
+    });
     el.btnVoiceTest.addEventListener('click', function () {
       speakSequence([
         { lang: 'ko-KR', text: DATA.MOM_VOICES.voiceTestKo, pitch: 1.05, rate: 0.88 },
@@ -1146,11 +1335,12 @@
     });
 
     el.btnResetProgress.addEventListener('click', function () {
-      if (window.confirm('지금까지 써둔 점수와 50음도 벽보 도장을 모두 깨끗이 지우고 새 공책으로 시작할까?')) {
+      if (window.confirm('지금까지 써둔 점수와 50음도 벽보 도장, 오답 기록을 모두 깨끗이 지우고 새 공책으로 시작할까?')) {
         var keepHint = state.progress.showKoPronHint;
         state.progress = createDefaultProgress();
         state.progress.showKoPronHint = keepHint;
         saveProgress();
+        analytics.resetAll();
         renderLobby();
         showToast('새 공책으로 깨끗하게 비워두었어!');
       }
@@ -1176,6 +1366,7 @@
       }
 
       state.isHintHolding = true;
+      state.currentHintCount += 1;
       if (e && typeof e.pointerId === 'number') {
         hintPointerId = e.pointerId;
         if (el.btnHint.setPointerCapture) {
@@ -1301,6 +1492,7 @@
       if (state.session) state.boardTab = state.session.script;
       showView('board');
     });
+    el.btnResultDashboard.addEventListener('click', function () { showView('dashboard'); });
     el.btnResultLobby.addEventListener('click', function () { showView('lobby'); });
     el.btnBoardLobby.addEventListener('click', function () { showView('lobby'); });
 
@@ -1330,6 +1522,20 @@
   window.GoodJobJapaneseApp = {
     getState: function () { return state; },
     getSpeakLog: function () { return state.speakLog.slice(); },
+    getAnalytics: function () { return analytics; },
+    importBackupJson: function (jsonStr) {
+      var res = analytics.importJson(jsonStr);
+      if (res.ok && res.progress) {
+        try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(res.progress)); } catch (err) {}
+        state.progress = loadProgress();
+        saveProgress();
+      }
+      if (res.ok) {
+        renderDashboard();
+        renderLobby();
+      }
+      return res;
+    },
     startRowCourse: startRowCourse,
     startExamCourse: startExamCourse,
     showView: showView,
@@ -1339,5 +1545,8 @@
 
   bindEvents();
   renderCover();
+  analytics.init().then(function () {
+    if (state.view === 'dashboard') renderDashboard();
+  });
   registerServiceWorker();
 })();
