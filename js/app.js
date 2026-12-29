@@ -12,6 +12,7 @@
   var STORAGE_KEY = 'goodjob_japanese_v1';
   var DATA = window.KanaData;
   var ENGINE = window.StrokeEngine;
+  var adManager = window.GoodJobAdManager || null;
   var analytics = window.GoodJobAnalytics.createAnalyticsStore({
     appId: 'goodjob-japanese',
     appTitle: '참 잘했어요 일본어',
@@ -374,7 +375,7 @@
     var chunks = splitBreathChunks(text);
     var steps = [];
     for (var i = 0; i < chunks.length; i++) {
-      if (i > 0) steps.push({ pauseMs: 240 });
+      if (i > 0) steps.push({ pauseMs: 250 });
       steps.push({ lang: 'ko-KR', text: chunks[i], pitch: 1.05, rate: 0.88 });
     }
     speakSequence(steps, delayMs || 0, onDone);
@@ -467,13 +468,20 @@
     if (viewName === 'cover') {
       el.views.cover.classList.remove('cover-opening');
       renderCover();
+      if (adManager) adManager.hideBanner();
     } else if (viewName === 'lobby') {
       renderLobby();
+      if (adManager) adManager.showBanner('lobby', document.getElementById('ad-slot-lobby'));
+    } else if (viewName === 'result') {
+      if (adManager) adManager.showBanner('result', document.getElementById('ad-slot-result'));
     } else if (viewName === 'board') {
       renderBoard();
+      if (adManager) adManager.hideBanner();
     } else if (viewName === 'dashboard') {
       renderDashboard();
+      if (adManager) adManager.hideBanner();
     } else if (viewName === 'practice') {
+      if (adManager) adManager.hideBanner();
       requestAnimationFrame(resizeCanvases);
     }
     window.scrollTo(0, 0);
@@ -1087,7 +1095,7 @@
       var wrongChunks = splitBreathChunks(shortWrongMsg);
       var wrongSteps = [];
       for (var wi = 0; wi < wrongChunks.length; wi++) {
-        if (wi > 0) wrongSteps.push({ pauseMs: 240 });
+        if (wi > 0) wrongSteps.push({ pauseMs: 250 });
         wrongSteps.push({ lang: 'ko-KR', text: wrongChunks[wi], pitch: 1.05, rate: 0.88 });
       }
       wrongSteps.push({ pauseMs: 320 });
@@ -1523,6 +1531,7 @@
     getState: function () { return state; },
     getSpeakLog: function () { return state.speakLog.slice(); },
     getAnalytics: function () { return analytics; },
+    getAdManager: function () { return adManager; },
     importBackupJson: function (jsonStr) {
       var res = analytics.importJson(jsonStr);
       if (res.ok && res.progress) {
@@ -1545,6 +1554,7 @@
 
   bindEvents();
   renderCover();
+  if (adManager) adManager.init();
   analytics.init().then(function () {
     if (state.view === 'dashboard') renderDashboard();
   });

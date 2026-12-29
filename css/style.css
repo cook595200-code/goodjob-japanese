@@ -1381,3 +1381,23 @@ body.drawing-active {
   .btn-top-nav, .dash-btn-row, .dash-backup-card, .toast { display: none !important; }
   .dash-scroll-area { overflow: visible !important; }
 }
+
+
+/* ==================== 7. 선택적 광고 슬롯 (기본 ADS_ENABLED=false 숨김) ==================== */
+.ad-slot {
+  width: 100%;
+  min-height: 52px;
+  margin-top: 8px;
+  border-radius: 10px;
+  background: #FAF6EE;
+  border: 1px dashed #DFD3BF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.ad-slot.hidden {
+  display: none !important;
+  min-height: 0;
+  margin: 0;
+}

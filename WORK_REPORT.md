@@ -76,3 +76,16 @@
   - `360×800`: 캔버스 `310×310`, 하단 버튼 바닥 `788 / 800px`, 힌트 `35,683px → 0px`, `あ(◎)` 통과
   - `412×915`: 캔버스 `354×354`, 하단 버튼 바닥 `903 / 915px`, 힌트 `45,216px → 0px`, `あ(◎)` 통과
   - `360×640`(주소창 포함): 캔버스 `290×290`, 하단 버튼 바닥 `628 / 640px`, 힌트 `32,104px → 0px`, `あ(◎)` 통과
+
+
+---
+
+## 추가 고도화: Google Play 독립 패키징 & AdMob 스위치 어댑터 (v7)
+- **독립 패키지명 확정**: `com.terry.goodjob.japanese` (`capacitor.config.json`, `package.json`, `scripts/prepare-web.js`, `scripts/build-android.ps1`)
+- **AdMob 1순위 어댑터 (`js/adManager.js`)**:
+  - 기본 `ADS_ENABLED: false` (1단계 무료·무광고·외부 호출 0건)
+  - `@capacitor-community/admob` 1순위 + Web AdSense 보조
+  - 아동·가족 안전 필터(`tagForChildDirectedTreatment: true`, `maxAdContentRating: 'G'`, `npa: true`) 내장
+  - 받아쓰기 필기 화면(`#view-practice`) 광고 영구 차단(`ALLOWED_SLOTS = ['lobby', 'result']`)
+- **음성 호흡·문서 갱신**: 쉼표 호흡 `250ms` 통일, `privacy.html` 가족/AdMob 정책 보강, `sw.js` `v7` 갱신, `PLAYSTORE_ADMOB_GUIDE.md` 작성 및 옵시디언 동기화 완료
+- **«확인필요» 항목**: 실제 Android `.apk`/`.aab` 바이너리 컴파일·서명 및 실기기 TTS 목소리 품질
