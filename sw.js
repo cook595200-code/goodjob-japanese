@@ -2,7 +2,7 @@
  * 참 잘했어요 일본어 — 오프라인 지원 PWA Service Worker
  * 상대 경로(./) 기반 캐싱으로 GitHub Pages 서브패스 및 앱스토어 웹뷰 완벽 호환
  */
-const CACHE_NAME = 'goodjob-japanese-v1';
+const CACHE_NAME = 'goodjob-japanese-v2';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -38,22 +38,40 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) {
-    // 외부 웹폰트 등: 네트워크 우선, 실패 시 캐시 폴백
     event.respondWith(
       fetch(event.request)
         .then((res) => {
-          const clone = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+          if (res && (res.status === 200 || res.type === 'opaque')) {
+            const clone = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+          }
           return res;
         })
-        .catch(() => caches.match(event.request))
+        .catch(() => caches.match(event.request).then((r) => r || new Response('', { status: 504 })))
     );
     return;
   }
 
-  // 앱 자체 정적 에셋: 캐시 우선 + 백그라운드 갱신(Stale-While-Revalidate)
+  if (event.request.mode === 'navigate') {
+    event.respondWith(
+      caches.match(event.request, { ignoreSearch: true }).then((cached) => {
+        const networkFetch = fetch(event.request)
+          .then((res) => {
+            if (res && res.status === 200) {
+              const clone = res.clone();
+              caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+            }
+            return res;
+          })
+          .catch(() => cached || caches.match('./index.html'));
+        return cached || networkFetch;
+      })
+    );
+    return;
+  }
+
   event.respondWith(
-    caches.match(event.request).then((cached) => {
+    caches.match(event.request, { ignoreSearch: true }).then((cached) => {
       const networkFetch = fetch(event.request)
         .then((res) => {
           if (res && res.status === 200) {
@@ -62,7 +80,7 @@ self.addEventListener('fetch', (event) => {
           }
           return res;
         })
-        .catch(() => cached);
+        .catch(() => cached || new Response('', { status: 504 }));
       return cached || networkFetch;
     })
   );
