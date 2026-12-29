@@ -81,6 +81,7 @@
     autoNextTimer: null,
     toastTimer: null,
     canvasCssSize: 320,
+    praiseIndex: 0,
     speakLog: []
   };
 
@@ -274,6 +275,9 @@
       utter.onstart = function () {
         started = true;
         if (runId === state.speechRunId) el.btnSpeak.classList.add('speaking');
+        addSpeakTimer(function () {
+          if (!finished) doneOnce();
+        }, Math.max(2400, item.text.length * 240 + 1600));
       };
       utter.onend = doneOnce;
       utter.onerror = doneOnce;
@@ -283,7 +287,7 @@
 
       // 헤드리스/음성팩 미설치 환경에서도 체인이 멈추지 않도록 안전 폴백
       var voicesNow = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
-      var fallbackMs = voicesNow.length === 0 ? 60 : Math.max(900, item.text.length * 140);
+      var fallbackMs = voicesNow.length === 0 ? 120 : Math.max(1400, item.text.length * 160 + 900);
       addSpeakTimer(function () {
         if (!started && !finished) doneOnce();
       }, fallbackMs);
@@ -292,13 +296,24 @@
     }
   }
 
-  function speakSequence(steps, initialDelayMs) {
+  function nextPerfectPraise() {
+    var list = DATA.MOM_VOICES.perfect;
+    var msg = list[state.praiseIndex % list.length];
+    state.praiseIndex += 1;
+    return msg;
+  }
+
+  function speakSequence(steps, initialDelayMs, onAllDone) {
     stopSpeaking();
     var runId = state.speechRunId;
     var delay = typeof initialDelayMs === 'number' ? initialDelayMs : 0;
 
     function runIndex(idx) {
-      if (runId !== state.speechRunId || idx >= steps.length) return;
+      if (runId !== state.speechRunId) return;
+      if (idx >= steps.length) {
+        if (typeof onAllDone === 'function') onAllDone();
+        return;
+      }
       var step = steps[idx];
       if (step.pauseMs) {
         addSpeakTimer(function () { runIndex(idx + 1); }, step.pauseMs);
@@ -316,8 +331,21 @@
     }
   }
 
-  function speakKo(text, delayMs) {
-    speakSequence([{ lang: 'ko-KR', text: text, pitch: 1.05, rate: 0.88 }], delayMs || 0);
+  function speakKo(text, delayMs, onDone) {
+    speakSequence([{ lang: 'ko-KR', text: text, pitch: 1.05, rate: 0.88 }], delayMs || 0, onDone);
+  }
+
+  function speakKoThenProceed(text, minHoldMs, afterPauseMs, nextFn) {
+    var startedAt = Date.now();
+    var proceeded = false;
+    function scheduleNext() {
+      if (proceeded) return;
+      proceeded = true;
+      var elapsed = Date.now() - startedAt;
+      var waitMs = Math.max(afterPauseMs, minHoldMs - elapsed);
+      state.autoNextTimer = setTimeout(nextFn, waitMs);
+    }
+    speakKo(text, 0, scheduleNext);
   }
 
   function speakJa(text, delayMs) {
@@ -890,10 +918,9 @@
         var traceMsg = DATA.pickRandom(DATA.MOM_VOICES.traceSuccess);
         showGradeOverlay('◎');
         setFeedback('perfect', '◎', traceMsg + ' (5점)');
-        speakKo(traceMsg, 0);
-        state.autoNextTimer = setTimeout(function () {
+        speakKoThenProceed(traceMsg, 1100, 420, function () {
           commitQuestionResult(item, 'traced', '◎', 5, thumb);
-        }, 1250);
+        });
       } else {
         state.traceFailCount += 1;
         var retryMsg = DATA.pickRandom(DATA.MOM_VOICES.traceRetry);
@@ -921,12 +948,12 @@
     if (evalRes.grade === 'perfect') {
       state.isBusy = true;
       updateActionButtons();
+      var praiseMsg = nextPerfectPraise();
       showGradeOverlay('◎');
-      setFeedback('perfect', '◎', evalRes.reason);
-      speakKo(evalRes.reason, 0);
-      state.autoNextTimer = setTimeout(function () {
+      setFeedback('perfect', '◎', praiseMsg);
+      speakKoThenProceed(praiseMsg, 1100, 420, function () {
         commitQuestionResult(item, 'perfect', '◎', 10, thumb);
-      }, 1300);
+      });
     } else if (evalRes.grade === 'order') {
       state.isBusy = true;
       updateActionButtons();
