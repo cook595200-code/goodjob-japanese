@@ -1401,3 +1401,130 @@ body.drawing-active {
   min-height: 0;
   margin: 0;
 }
+
+
+/* ==================== 8. 지인 테스트 보강 (0.7x 버튼, 10문제 챌린지, 공유·설치 모달, 스크롤 잠금) ==================== */
+html, body, #view-practice {
+  overscroll-behavior: none;
+  overscroll-behavior-y: none;
+}
+
+.course-card-challenge {
+  background: linear-gradient(155deg, #FFFDF8 0%, #FFF4E6 100%);
+  border: 2px solid #D97706;
+}
+.period-challenge {
+  background: #D97706;
+  color: #FFF;
+}
+.btn-challenge-go {
+  background: #C2410C !important;
+}
+
+.speak-btn-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+.speak-btn-group .btn-speak {
+  padding: 6px 8px;
+  font-size: 11.5px;
+  gap: 3px;
+}
+.btn-speak-slow {
+  background: #FEF2F2 !important;
+  color: #991B1B !important;
+  border: 1.5px solid #F5B7B1 !important;
+}
+
+.result-share-row {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-bottom: 8px;
+}
+.btn-share-kakao {
+  width: 100%;
+  border: none;
+  border-radius: 12px;
+  padding: 12px 14px;
+  background: #FEE500;
+  color: #191919;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+.btn-install-home {
+  width: 100%;
+  border: 1.5px solid #C43A2F;
+  border-radius: 12px;
+  padding: 11px 14px;
+  background: #FFFDF9;
+  color: #C43A2F;
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.install-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(20, 16, 14, 0.56);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 12px;
+}
+.install-modal-card {
+  width: 100%;
+  max-width: 420px;
+  background: #FFFDF9;
+  border-radius: 20px;
+  padding: 18px 16px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
+}
+.install-modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  font-size: 16px;
+}
+.btn-install-close {
+  border: none;
+  background: #EFECE5;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  font-weight: 800;
+  cursor: pointer;
+}
+.install-modal-desc {
+  margin: 0 0 10px;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+.install-modal-steps {
+  margin: 0 0 14px;
+  padding-left: 18px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ink);
+}
+.btn-install-ok {
+  width: 100%;
+  border: none;
+  border-radius: 11px;
+  padding: 11px;
+  background: #C43A2F;
+  color: #FFF;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}

@@ -8,6 +8,15 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="참 잘했어요 일본어">
   <meta name="description" content="히라가나부터 가타카나까지, 소리 듣고 손끝으로 깨치는 첫 일본어 공책">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="참 잘했어요 일본어 — 듣고 직접 쓰는 일본어 받아쓰기 100점 챌린지">
+  <meta property="og:description" content="원어민 발음 듣고 원고지에 손끝으로 직접 쓰는 무료 일본어 받아쓰기! 히라가나·가타카나 92자 표준 필순 채점과 10문제 챌린지에 도전해 보세요.">
+  <meta property="og:image" content="https://cook595200-code.github.io/goodjob-japanese/icons/og-card.png">
+  <meta property="og:url" content="https://cook595200-code.github.io/goodjob-japanese/">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="참 잘했어요 일본어 — 듣고 직접 쓰는 일본어 받아쓰기 100점 챌린지">
+  <meta name="twitter:description" content="원어민 발음 듣고 원고지에 손끝으로 직접 쓰는 무료 일본어 받아쓰기!">
+  <meta name="twitter:image" content="https://cook595200-code.github.io/goodjob-japanese/icons/og-card.png">
   <title>참 잘했어요 일본어 — 소리 듣고 손끝으로 깨치는 첫 일본어 공책</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
@@ -129,6 +138,17 @@
 
       <!-- 2부 코스 목차 카드 (히라가나 46자 + 가타카나 46자) -->
       <main class="course-list" aria-label="일본어 받아쓰기 목차">
+        <!-- 지인 테스트 추천: 10문제 100점 챌린지 -->
+        <article class="course-card course-card-challenge">
+          <div class="course-card-head">
+            <span class="period-pill period-challenge">🎯 10문제 챌린지</span>
+            <span class="course-score-badge" id="badge-challenge">10문제 · 100점 만점</span>
+          </div>
+          <h3 class="course-title">일본어 받아쓰기 100점 챌린지 (10문제)</h3>
+          <p class="course-desc">히라가나·가타카나 10글자 받아쓰고 바로 점수 인증·자랑하기!</p>
+          <button type="button" id="btn-start-challenge10" class="btn-course-start btn-challenge-go">🎯 10문제 100점 챌린지 시작 →</button>
+        </article>
+
         <!-- 1부: 히라가나 -->
         <article class="course-card course-card-1">
           <div class="course-card-head">
@@ -209,10 +229,16 @@
           <span id="practice-course-label" class="practice-course-label">1부 히라가나 · 아행</span>
           <strong id="practice-progress-text" class="practice-progress-text">1 / 5</strong>
         </div>
-        <button type="button" id="btn-speak" class="btn-speak" aria-label="일본어 발음 다시 듣기">
-          <span class="speak-icon" aria-hidden="true">🔊</span>
-          <span>다시 듣기</span>
-        </button>
+        <div class="speak-btn-group">
+          <button type="button" id="btn-speak" class="btn-speak" aria-label="일반 속도(1.0x)로 일본어 발음 듣기">
+            <span class="speak-icon" aria-hidden="true">🔊</span>
+            <span>1.0x</span>
+          </button>
+          <button type="button" id="btn-speak-slow" class="btn-speak btn-speak-slow" aria-label="천천히(0.7x) 일본어 발음 듣기">
+            <span class="speak-icon" aria-hidden="true">🐢</span>
+            <span>0.7x</span>
+          </button>
+        </div>
       </header>
 
       <div class="progress-track" aria-hidden="true">
@@ -302,6 +328,10 @@
       </section>
 
       <footer class="result-actions">
+        <div class="result-share-row">
+          <button type="button" id="btn-share-result" class="btn-share-kakao">💬 내 점수 &amp; 써본 소감 카톡으로 보내기</button>
+          <button type="button" id="btn-install-app-result" class="btn-install-home">📲 내 폰 바탕화면에 앱 깔기</button>
+        </div>
         <button type="button" id="btn-next-course" class="btn-next-course">이어서 다음 줄 쓰기 →</button>
         <div class="result-sub-actions result-sub-4">
           <button type="button" id="btn-retry-course" class="btn-sub">한 번 더</button>
@@ -436,6 +466,22 @@
         </section>
       </div>
     </section>
+  </div>
+
+  <div id="install-guide-modal" class="install-modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="바탕화면 앱 설치 안내">
+    <div class="install-modal-card">
+      <div class="install-modal-head">
+        <strong>📲 내 폰 바탕화면에 앱 깔기</strong>
+        <button type="button" id="btn-close-install-modal" class="btn-install-close" aria-label="닫기">✕</button>
+      </div>
+      <p class="install-modal-desc">홈 화면에 아이콘을 두면 인터넷이 꺼져도 바로 열어 쓸 수 있어요!</p>
+      <ol class="install-modal-steps">
+        <li>아이폰은 하단 <strong>공유(⎋)</strong>, 갤럭시는 우측 상단 <strong>메뉴(⋮)</strong>를 눌러주세요.</li>
+        <li><strong>[홈 화면에 추가]</strong> 또는 <strong>[앱 설치]</strong>를 눌러주세요.</li>
+        <li>오른쪽 위 <strong>[추가/설치]</strong>를 누르면 바탕화면에 바로 아이콘이 생겨요!</li>
+      </ol>
+      <button type="button" id="btn-ok-install-modal" class="btn-install-ok">알겠어요</button>
+    </div>
   </div>
 
   <div id="toast" class="toast hidden" role="alert" aria-live="assertive"></div>

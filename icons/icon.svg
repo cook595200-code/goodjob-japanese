@@ -1,16 +1,27 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="108" fill="#FDFBF7"/>
-  <!-- 공책 크라프트 테두리 -->
-  <rect x="34" y="34" width="444" height="444" rx="82" fill="#FFFDF8" stroke="#39557A" stroke-width="14"/>
-  <!-- 원고지 십자 점선 -->
-  <line x1="256" y1="78" x2="256" y2="434" stroke="#E5DAC8" stroke-width="6" stroke-dasharray="16 14"/>
-  <line x1="78" y1="256" x2="434" y2="256" stroke="#E5DAC8" stroke-width="6" stroke-dasharray="16 14"/>
-  <!-- 진한 검정 먹물 히라가나 'あ' 표준 필순 벡터 -->
-  <path d="M 140 186 Q 228 174 318 164" fill="none" stroke="#1A1A1A" stroke-width="30" stroke-linecap="round"/>
-  <path d="M 224 122 Q 214 242 238 372" fill="none" stroke="#1A1A1A" stroke-width="30" stroke-linecap="round"/>
-  <path d="M 294 214 C 264 286 196 364 148 352 C 118 344 128 282 184 252 C 254 218 342 238 352 296 C 360 344 322 384 268 394" fill="none" stroke="#1A1A1A" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
-  <!-- 빨간 색연필 '참 잘했어요' 이중 동그라미 도장 -->
-  <circle cx="386" cy="128" r="68" fill="#FDFBF7" fill-opacity="0.90" stroke="#D94336" stroke-width="14"/>
-  <circle cx="386" cy="128" r="44" fill="none" stroke="#D94336" stroke-width="7" stroke-dasharray="10 7"/>
-  <polygon points="386,98 394,118 416,120 399,134 404,155 386,143 368,155 373,134 356,120 378,118" fill="#D94336"/>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#DC4C40"/>
+      <stop offset="55%" stop-color="#C43A2F"/>
+      <stop offset="100%" stop-color="#8C231B"/>
+    </linearGradient>
+    <filter id="sh" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#000" flood-opacity="0.24"/>
+    </filter>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#bg)"/>
+  <rect x="18" y="18" width="476" height="476" rx="100" fill="none" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="5"/>
+  <circle cx="256" cy="232" r="172" fill="#FFFDF9" filter="url(#sh)"/>
+  <circle cx="256" cy="232" r="156" fill="none" stroke="#D97706" stroke-width="7"/>
+  <!-- 원고지 십자 가이드 -->
+  <line x1="256" y1="108" x2="256" y2="356" stroke="#E6D8C5" stroke-width="3" stroke-dasharray="10 8"/>
+  <line x1="132" y1="232" x2="380" y2="232" stroke="#E6D8C5" stroke-width="3" stroke-dasharray="10 8"/>
+  <text x="256" y="284" text-anchor="middle" fill="#A62B22" font-size="164" font-weight="900" font-family="Noto Sans JP, Meiryo, Malgun Gothic, sans-serif">あ</text>
+  <!-- 빨간 100점 도장 -->
+  <g transform="translate(358, 128) rotate(14)">
+    <circle cx="0" cy="0" r="36" fill="#FFFDF9" stroke="#D94336" stroke-width="5"/>
+    <text x="0" y="9" text-anchor="middle" fill="#D94336" font-size="22" font-weight="900" font-family="Noto Sans KR, sans-serif">100</text>
+  </g>
+  <rect x="86" y="420" width="340" height="50" rx="25" fill="#FFFFFF" filter="url(#sh)"/>
+  <text x="256" y="453" text-anchor="middle" fill="#B83227" font-size="23" font-weight="900" letter-spacing="1" font-family="Pretendard, Noto Sans KR, Malgun Gothic, sans-serif">참 잘했어요 일본어</text>
 </svg>

@@ -91,7 +91,10 @@
     praiseIndex: 0,
     currentHintCount: 0,
     currentWrongReasons: [],
-    speakLog: []
+    speakLog: [],
+    audioUnlocked: false,
+    lastScore100: 100,
+    deferredInstallPrompt: null
   };
 
   var guideRenderer = ENGINE.createGuideRenderer();
@@ -131,6 +134,13 @@
     practiceProgressText: document.getElementById('practice-progress-text'),
     practiceProgressBar: document.getElementById('practice-progress-bar'),
     btnSpeak: document.getElementById('btn-speak'),
+    btnSpeakSlow: document.getElementById('btn-speak-slow'),
+    btnStartChallenge10: document.getElementById('btn-start-challenge10'),
+    btnShareResult: document.getElementById('btn-share-result'),
+    btnInstallAppResult: document.getElementById('btn-install-app-result'),
+    installGuideModal: document.getElementById('install-guide-modal'),
+    btnCloseInstallModal: document.getElementById('btn-close-install-modal'),
+    btnOkInstallModal: document.getElementById('btn-ok-install-modal'),
     feedbackBanner: document.getElementById('feedback-banner'),
     feedbackBadge: document.getElementById('feedback-badge'),
     feedbackText: document.getElementById('feedback-text'),
@@ -394,8 +404,21 @@
     speakKo(text, 0, scheduleNext);
   }
 
-  function speakJa(text, delayMs) {
-    speakSequence([{ lang: 'ja-JP', text: text, pitch: 1.0, rate: 0.85 }], delayMs || 0);
+  function unlockMobileAudioOnce() {
+    if (state.audioUnlocked) return;
+    state.audioUnlocked = true;
+    if ('speechSynthesis' in window && typeof window.SpeechSynthesisUtterance === 'function') {
+      try {
+        var silent = new window.SpeechSynthesisUtterance('');
+        silent.volume = 0;
+        window.speechSynthesis.speak(silent);
+      } catch (e) {}
+    }
+  }
+
+  function speakJa(text, delayMs, customRate) {
+    var rate = typeof customRate === 'number' ? customRate : 1.0;
+    speakSequence([{ lang: 'ja-JP', text: text, pitch: 1.0, rate: rate }], delayMs || 0);
   }
 
   function speakQuestionPrompt(item, questionIndex) {
@@ -709,6 +732,26 @@
 
     state.progress.lastPosition = { mode: 'row', script: safeScript, rowIndex: row.rowIndex };
     saveProgress();
+
+    showView('practice');
+    loadCurrentQuestion();
+  }
+
+  function startChallenge10() {
+    var hiraItems = DATA.getExamItems('hiragana', 5);
+    var kataItems = DATA.getExamItems('katakana', 5);
+    var items = hiraItems.concat(kataItems);
+
+    state.session = {
+      mode: 'challenge10',
+      script: 'hiragana',
+      rowIndex: 0,
+      title: '🎯 일본어 받아쓰기 100점 챌린지 (10문제)',
+      shortLabel: '10문제 챌린지',
+      items: items,
+      index: 0,
+      results: []
+    };
 
     showView('practice');
     loadCurrentQuestion();
@@ -1134,8 +1177,11 @@
     });
 
     var score100 = Math.round((sumRaw / maxRaw) * 100);
+    state.lastScore100 = score100;
 
-    if (s.mode === 'exam') {
+    if (s.mode === 'challenge10') {
+      state.progress.examBest.challenge10 = Math.max(score100, state.progress.examBest.challenge10 || 0);
+    } else if (s.mode === 'exam') {
       state.progress.examBest[s.script] = Math.max(score100, state.progress.examBest[s.script] || 0);
       state.progress.lastPosition = { mode: 'exam', script: s.script, rowIndex: 0 };
     } else {
@@ -1200,7 +1246,10 @@
     });
 
     // [이어서 다음 줄 쓰기] 자동 연결
-    if (s.mode === 'exam') {
+    if (s.mode === 'challenge10') {
+      el.btnNextCourse.textContent = '🎯 10문제 챌린지 한 번 더 도전하기 →';
+      el.btnNextCourse.onclick = function () { startChallenge10(); };
+    } else if (s.mode === 'exam') {
       el.btnNextCourse.textContent = '새로운 10문제 종합 시험 다시 보기 →';
       el.btnNextCourse.onclick = function () { startExamCourse(s.script); };
     } else {
@@ -1226,8 +1275,58 @@
   // 10. 이벤트 바인딩 & 오프라인 Service Worker 등록
   // =========================================================
   function bindEvents() {
+    // 모바일 첫 터치 시 오디오 잠금 자동 해제
+    window.addEventListener('pointerdown', unlockMobileAudioOnce, { once: true, passive: true });
+    window.addEventListener('touchstart', unlockMobileAudioOnce, { once: true, passive: true });
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      state.deferredInstallPrompt = e;
+    });
+
     el.btnOpenNotebook.addEventListener('click', openNotebookFromCover);
     el.btnBackCover.addEventListener('click', function () { showView('cover'); });
+    if (el.btnStartChallenge10) {
+      el.btnStartChallenge10.addEventListener('click', startChallenge10);
+    }
+    if (el.btnShareResult) {
+      el.btnShareResult.addEventListener('click', function () {
+        var shareUrl = 'https://cook595200-code.github.io/goodjob-japanese/';
+        var shareMsg = '일본어 받아쓰기 100점 만점에 ' + state.lastScore100 + '점 성공! ✨\n한줄 소감: \n👉 ' + shareUrl;
+        if (navigator.share) {
+          navigator.share({
+            title: '참 잘했어요 일본어 — 일본어 받아쓰기 ' + state.lastScore100 + '점 인증!',
+            text: shareMsg,
+            url: shareUrl
+          }).catch(function () {});
+        } else if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(shareMsg).then(function () {
+            showToast('점수 인증 문구를 복사했어! 카톡에 바로 붙여넣어 보내봐~');
+          }).catch(function () {
+            showToast('점수 인증: ' + state.lastScore100 + '점!');
+          });
+        } else {
+          showToast('일본어 받아쓰기 ' + state.lastScore100 + '점 성공!');
+        }
+      });
+    }
+    if (el.btnInstallAppResult) {
+      el.btnInstallAppResult.addEventListener('click', function () {
+        if (state.deferredInstallPrompt) {
+          state.deferredInstallPrompt.prompt();
+          state.deferredInstallPrompt.userChoice.then(function () {
+            state.deferredInstallPrompt = null;
+          });
+        } else if (el.installGuideModal) {
+          el.installGuideModal.classList.remove('hidden');
+        }
+      });
+    }
+    if (el.btnCloseInstallModal) {
+      el.btnCloseInstallModal.addEventListener('click', function () { el.installGuideModal.classList.add('hidden'); });
+    }
+    if (el.btnOkInstallModal) {
+      el.btnOkInstallModal.addEventListener('click', function () { el.installGuideModal.classList.add('hidden'); });
+    }
 
     el.toggleKoHintLobby.addEventListener('change', function () {
       setShowKoPronHint(el.toggleKoHintLobby.checked);
@@ -1357,8 +1456,14 @@
     el.btnGoLobby.addEventListener('click', function () { showView('lobby'); });
     el.btnSpeak.addEventListener('click', function () {
       var item = getCurrentItem();
-      if (item) speakJa(item.speech, 0);
+      if (item) speakJa(item.speech, 0, 1.0);
     });
+    if (el.btnSpeakSlow) {
+      el.btnSpeakSlow.addEventListener('click', function () {
+        var item = getCurrentItem();
+        if (item) speakJa(item.speech, 0, 0.7);
+      });
+    }
 
     // [필수] 모바일 실기 완벽 대응 Press & Hold '살짝 힌트' (setPointerCapture + 중복 이벤트 가드)
     var hintPointerId = null;
@@ -1547,6 +1652,7 @@
     },
     startRowCourse: startRowCourse,
     startExamCourse: startExamCourse,
+    startChallenge10: startChallenge10,
     showView: showView,
     openNotebookFromCover: openNotebookFromCover,
     setShowKoPronHint: setShowKoPronHint
